@@ -1,0 +1,14 @@
+﻿@model IEnumerable<string>
+
+@{
+    ViewBag.Title = "Categorías";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Categorías disponibles</h2>
+<ul>
+    @foreach (var categoria in Model)
+    {
+        <li>@categoria</li>
+    }
+</ul>

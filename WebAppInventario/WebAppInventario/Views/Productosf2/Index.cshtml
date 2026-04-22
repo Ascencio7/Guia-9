@@ -1,0 +1,182 @@
+﻿@{
+    ViewBag.Title = "Productos";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container mt-4">
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Gestión de Productos</h4>
+        </div>
+
+        <div class="card-body">
+
+            <button class="btn btn-success mb-3" onclick="nuevo()">
+                Nuevo Producto
+            </button>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="tabla">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Categoría</th>
+                            <th style="width:150px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <br />
+
+    <!-- FORMULARIO -->
+    <div class="card shadow">
+        <div class="card-header bg-secondary text-white">
+            <h5>Formulario Producto</h5>
+        </div>
+
+        <div class="card-body">
+
+            <input type="hidden" id="IdProducto" />
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label>Nombre</label>
+                    <input type="text" id="Nombre" class="form-control">
+                </div>
+
+                <div class="col-md-4">
+                    <label>Precio</label>
+                    <input type="number" id="Precio" class="form-control">
+                </div>
+
+                <div class="col-md-4">
+                    <label>Categoría</label>
+                    <select id="IdCategoria" class="form-select"></select>
+                </div>
+            </div>
+
+            <br />
+
+            <button class="btn btn-primary" onclick="guardar()">Guardar</button>
+            <button class="btn btn-secondary" onclick="limpiar()">Cancelar</button>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        listar();
+        cargarCategorias();
+    });
+
+    // 🔹 LISTAR PRODUCTOS
+    function listar() {
+        $.get('@Url.Action("Listar","Productosf2")', function (data) {
+
+            let html = "";
+
+            $.each(data, function (i, item) {
+                html += "<tr>";
+                html += "<td>" + item.Nombre + "</td>";
+                html += "<td>$ " + item.Precio + "</td>";
+                html += "<td>" + item.Categoria + "</td>";
+                html += "<td>";
+
+                html += "<button class='btn btn-warning btn-sm me-1' onclick='editar("
+                    + item.IdProducto + ",\"" + item.Nombre + "\","
+                    + item.Precio + "," + item.IdCategoria + ")'>Editar</button>";
+
+                html += "<button class='btn btn-danger btn-sm' onclick='eliminar("
+                    + item.IdProducto + ")'>Eliminar</button>";
+
+                html += "</td>";
+                html += "</tr>";
+            });
+
+            $("#tabla tbody").html(html);
+        });
+    }
+
+    // 🔹 CARGAR CATEGORIAS (COMBO)
+    function cargarCategorias() {
+        $.get('@Url.Action("ListarCategorias", "Productosf2")', function (data) {
+
+            let html = "<option value=''>Seleccione</option>";
+
+            $.each(data, function (i, item) {
+                html += "<option value='" + item.IdCategoria + "'>" + item.Nombre + "</option>";
+            });
+
+            $("#IdCategoria").html(html);
+        });
+    }
+
+    // 🔹 GUARDAR
+    function guardar() {
+
+        let obj = {
+            IdProducto: $("#IdProducto").val(),
+            Nombre: $("#Nombre").val(),
+            Precio: $("#Precio").val(),
+            IdCategoria: $("#IdCategoria").val()
+        };
+
+        $.post('@Url.Action("Guardar", "Productosf2")', obj, function (response) {
+
+            if (response.success) {
+                listar();
+                limpiar();
+                alert("Guardado correctamente");
+            } else {
+                alert("Error: " + response.mensaje);
+            }
+        });
+    }
+
+    // 🔹 EDITAR
+    function editar(id, nombre, precio, idCategoria) {
+        $("#IdProducto").val(id);
+        $("#Nombre").val(nombre);
+        $("#Precio").val(precio);
+        $("#IdCategoria").val(idCategoria);
+    }
+
+    // 🔹 ELIMINAR
+    function eliminar(id) {
+        if (confirm("¿Desea eliminar este producto?")) {
+
+            $.post('@Url.Action("Eliminar", "Productosf2")', { id: id }, function (response) {
+
+                if (response.success) {
+                    listar();
+                } else {
+                    alert("Error: " + response.mensaje);
+                }
+            });
+        }
+    }
+
+    // 🔹 LIMPIAR
+    function limpiar() {
+        $("#IdProducto").val("");
+        $("#Nombre").val("");
+        $("#Precio").val("");
+        $("#IdCategoria").val("");
+    }
+
+    function nuevo() {
+        limpiar();
+    }
+</script>

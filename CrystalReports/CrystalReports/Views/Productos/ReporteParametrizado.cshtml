@@ -1,0 +1,70 @@
+﻿@{
+    ViewBag.Title = "Reporte Parametrizado";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Reporte Parametrizado</h2>
+<hr />
+
+<input type="button" id="btnIncrustar" value="Ver Reporte" class="btn btn-success" />
+<input type="button" id="btnDescargar" value="Descargar Reporte" class="btn btn-warning" />
+
+<br />
+<br />
+
+<label class="label-danger" style="color:white;">Parámetro</label>
+<select id="comboParametro" class="form-control">
+    <option value="">Seleccione una categoría</option>
+</select>
+
+<hr />
+
+<iframe id="reporteParam" style="width:100%; height:600px;" frameborder="0" scrolling="yes"></iframe>
+
+<script>
+    $(document).ready(function () {
+        cargarCombo();
+        var combo = $("#comboParametro");
+
+        // BOTÓN INCRUSTAR
+        $("#btnIncrustar").on("click", function () {
+            if (combo.val() === "") {
+                alert('Debe seleccionar un parámetro para el reporte');
+            } else {
+                var item = combo.val();
+                var url = "@Url.Action("VerReporteParam","Productos")?parametro=" + item;
+                $("#reporteParam").attr("src", url).load();
+            }
+        });
+
+        // BOTÓN DESCARGAR
+        $("#btnDescargar").on("click", function () {
+            if (combo.val() === "") {
+                alert('Debe seleccionar un parámetro para el reporte');
+            } else {
+                var item = combo.val();
+                var url = "@Url.Action("VerReporteParam","Productos")?parametro=" + item;
+                window.open(url);
+            }
+        });
+    });
+
+    function cargarCombo() {
+        $.ajax({
+            url: "@Url.Action("GetCategorias","Categorias")",
+            dataType: "JSON",
+            type: "GET"
+        }).done(function (resp) {
+            var data = JSON.parse(JSON.stringify(resp));
+            var opciones = "";
+
+            for (var i = 0; i < data.resultado.length; i++) {
+                opciones += "<option value='" + data.resultado[i] + "'>" + data.resultado[i] + "</option>";
+            }
+
+            $("#comboParametro").append(opciones);
+        }).fail(function () {
+            console.log("error al cargar categorías");
+        });
+    }
+</script>

@@ -1,0 +1,18 @@
+﻿@{
+    ViewBag.Title = "Reporte Simple";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Reporte Simple</h2>
+<hr />
+
+<input type="button" id="btnVerSimple" value="Ver Reporte" class="btn btn-success" />
+
+<script>
+    $(document).ready(function () {
+        $("#btnVerSimple").on("click", function () {
+            var url = "@Url.Action("VerReporte","Productos")";
+            window.open(url);
+        });
+    });
+</script>
